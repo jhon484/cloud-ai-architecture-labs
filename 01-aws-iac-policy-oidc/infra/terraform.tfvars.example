@@ -1,0 +1,6 @@
+aws_region               = "us-east-1"
+project_name             = "cloud-lab-baseline"
+environment              = "dev"
+github_repo              = "jhon484/cloud-ai-architecture-labs"
+monthly_budget_limit_usd = "25"
+alert_email              = "jhonduran@protonmail.com"

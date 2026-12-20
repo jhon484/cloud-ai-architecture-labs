@@ -1,0 +1,73 @@
+name: IaC Security & Policy-as-Code CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  validate-and-policy-scan:
+    name: OpenTofu Format, Validate & Checkov Policy Gate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 01-aws-iac-policy-oidc/infra
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: 1.8.8
+
+      - name: Check formatting
+        run: tofu fmt -check -recursive
+
+      - name: Initialize without backend
+        run: tofu init -backend=false
+
+      - name: Validate HCL configuration
+        run: tofu validate
+
+      - name: Run Checkov Policy-as-Code scan
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: 01-aws-iac-policy-oidc/infra
+          framework: terraform
+          soft_fail: false
+
+  plan-with-oidc:
+    name: Keyless AWS Plan via OIDC
+    needs: validate-and-policy-scan
+    if: github.event_name == 'push' && vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 01-aws-iac-policy-oidc/infra
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC - zero static keys)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: 1.8.8
+
+      - name: OpenTofu Init & Plan
+        run: |
+          tofu init
+          tofu plan -no-color

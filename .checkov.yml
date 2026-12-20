@@ -1,0 +1,10 @@
+directory:
+  - 01-aws-iac-policy-oidc/infra
+framework:
+  - terraform
+quiet: true
+skip-check:
+  # Optional in minimal Free-Tier lab: cross-region replication & dedicated S3 access-log bucket
+  - CKV_AWS_144
+  - CKV_AWS_18
+  - CKV2_AWS_62
