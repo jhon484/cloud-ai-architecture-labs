@@ -1,7 +1,24 @@
+#checkov:skip=CKV_AWS_109:AWS KMS key policy grants root administrative control scoped to this CMK
+#checkov:skip=CKV_AWS_111:AWS KMS key policy grants root write/lifecycle control scoped to this CMK
+#checkov:skip=CKV_AWS_356:AWS KMS key policies mandate Resource="*" to reference the key itself
+data "aws_iam_policy_document" "kms_s3_policy" {
+  statement {
+    sid    = "EnableIAMRootPermissions"
+    effect = "Allow"
+    principals {
+      type        = "AWS"
+      identifiers = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
+    }
+    actions   = ["kms:*"]
+    resources = ["*"]
+  }
+}
+
 resource "aws_kms_key" "storage" {
   description             = "CMK for ${var.project_name}-${var.environment} S3 encryption"
   deletion_window_in_days = 30
   enable_key_rotation     = true
+  policy                  = data.aws_iam_policy_document.kms_s3_policy.json
 }
 
 resource "aws_kms_alias" "storage" {
