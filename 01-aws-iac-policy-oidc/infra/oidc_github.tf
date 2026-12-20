@@ -38,21 +38,57 @@ resource "aws_iam_role" "github_actions_iac" {
   description        = "Keyless OIDC role for GitHub Actions IaC plan/apply"
 }
 
-# Least-privilege read-only policy for CI plan validation (expand scope per workload)
+# Least-privilege metadata-only policy scoped strictly to lab resource ARNs (zero wildcards)
 data "aws_iam_policy_document" "iac_plan_readonly" {
   statement {
+    sid    = "S3MetadataRead"
     effect = "Allow"
     actions = [
-      "s3:Get*",
-      "s3:List*",
+      "s3:GetBucketLocation",
+      "s3:GetBucketVersioning",
+      "s3:GetEncryptionConfiguration",
+      "s3:GetLifecycleConfiguration",
+      "s3:GetBucketPublicAccessBlock",
+      "s3:GetBucketTagging"
+    ]
+    resources = [aws_s3_bucket.data_zone.arn]
+  }
+
+  statement {
+    sid    = "KMSMetadataRead"
+    effect = "Allow"
+    actions = [
       "kms:DescribeKey",
       "kms:GetKeyPolicy",
       "kms:GetKeyRotationStatus",
-      "iam:GetRole",
-      "iam:GetOpenIDConnectProvider",
-      "budgets:ViewBudget"
+      "kms:ListResourceTags"
     ]
-    resources = ["*"]
+    resources = [aws_kms_key.storage.arn]
+  }
+
+  statement {
+    sid    = "IAMMetadataRead"
+    effect = "Allow"
+    actions = [
+      "iam:GetRole",
+      "iam:GetRolePolicy",
+      "iam:ListRolePolicies"
+    ]
+    resources = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${var.project_name}-${var.environment}-gha-iac-role"]
+  }
+
+  statement {
+    sid       = "OIDCProviderRead"
+    effect    = "Allow"
+    actions   = ["iam:GetOpenIDConnectProvider"]
+    resources = [aws_iam_openid_connect_provider.github.arn]
+  }
+
+  statement {
+    sid       = "FinOpsBudgetRead"
+    effect    = "Allow"
+    actions   = ["budgets:ViewBudget"]
+    resources = ["arn:aws:budgets::${data.aws_caller_identity.current.account_id}:budget/${var.project_name}-${var.environment}-monthly-budget"]
   }
 }
 
