@@ -1,0 +1,40 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "HITL APPROVAL GATE — ENTERPRISE M365 OPTIMIZER",
+      "weight": "Bolder",
+      "size": "Medium",
+      "color": "Accent"
+    },
+    {
+      "type": "TextBlock",
+      "text": "ISO/IEC 42001 · Zero Autonomous Writes",
+      "isSubtle": true,
+      "size": "Small"
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        { "title": "Category:", "value": "${category}" },
+        { "title": "Target Resource:", "value": "${target_resource}" },
+        { "title": "Read-Only Evidence:", "value": "${graph_evidence}" },
+        { "title": "Proposed Action:", "value": "${proposed_action}" },
+        { "title": "FinOps / Risk Impact:", "value": "${impact_usd_or_risk}" }
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "hitl_justification",
+      "label": "Approval Justification (ISO/IEC 42001 Audit Log):",
+      "isMultiline": true
+    }
+  ],
+  "actions": [
+    { "type": "Action.Submit", "title": "Approve & Log", "style": "positive", "data": { "decision": "approve" } },
+    { "type": "Action.Submit", "title": "Reject", "style": "destructive", "data": { "decision": "reject" } }
+  ]
+}
