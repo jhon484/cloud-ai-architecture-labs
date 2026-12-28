@@ -5,3 +5,6 @@
 !terraform.tfvars.example
 .terraform.lock.hcl
 crash.log
+
+# Rust build artifacts
+**/target/

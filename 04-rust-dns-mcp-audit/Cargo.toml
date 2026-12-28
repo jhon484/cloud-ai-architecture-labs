@@ -1,0 +1,15 @@
+[package]
+name = "rust-email-sec-audit"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency Rust CLI & Read-Only MCP server for parallel DNS email security auditing (MX/SPF/DMARC)."
+license = "MIT"
+
+# Zero external dependencies: fast compile, minimal attack surface, ISO/IEC 42001 friendly.
+[dependencies]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
